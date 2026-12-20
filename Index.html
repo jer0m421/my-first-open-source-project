@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Daily Helper</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f0f3ff;
+  color: #222;
+  text-align: center;
+  padding: 20px;
+}
+.container {
+  max-width: 450px;
+  margin: 30px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 5px 20px #ccd0e0;
+}
+h1 { color: #5365d9; }
+input {
+  padding: 12px;
+  width: 65%;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+button {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #5365d9;
+  color: white;
+  cursor: pointer;
+}
+li {
+  text-align: left;
+  padding: 12px;
+  margin: 8px 0;
+  background: #f0f3ff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.done {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+#tasks { padding-left: 0; list-style: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🌟 My Daily Helper</h1>
+  <p>Your little assistant for every day!</p>
+  <h2 id="date"></h2>
+  <h3>📝 My Tasks</h3>
+  <input id="taskInput" placeholder="Add a task...">
+  <button onclick="addTask()">Add</button>
+  <ul id="tasks"></ul>
+  <p>✨ Make today amazing!</p>
+</div>
+
+<script>
+document.getElementById("date").textContent =
+  new Date().toLocaleDateString("de-DE");
+
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const task = input.value.trim();
+  if (!task) return;
+
+  const li = document.createElement("li");
+  li.textContent = "☐ " + task;
+
+  li.onclick = function() {
+    li.classList.toggle("done");
+    li.textContent = (li.classList.contains("done") ? "☑ " : "☐ ") +
+      task;
+  };
+
+  document.getElementById("tasks").appendChild(li);
+  input.value = "";
+}
+</script>
+</body>
+</html>
