@@ -3,222 +3,134 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Daily Helper</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  background: #eef0ff;
-  color: #20233a;
-  transition: .3s;
-}
-
-body.dark {
-  background: #171827;
-  color: white;
-}
-
-.container {
-  max-width: 480px;
-  margin: 35px auto;
-  padding: 25px;
-  border-radius: 22px;
-  background: white;
-  box-shadow: 0 8px 30px #0001;
-}
-
-.dark .container {
-  background: #25283c;
-}
-
-h1 { color: #6474ed; }
-
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-button {
-  border: none;
-  padding: 12px 16px;
-  border-radius: 10px;
-  background: #6474ed;
-  color: white;
-  cursor: pointer;
-}
-
-input {
-  padding: 13px;
-  border: 1px solid #ccc;
-  border-radius: 10px;
-  width: 68%;
-  font-size: 15px;
-}
-
-#tasks {
-  padding: 0;
-  list-style: none;
-}
-
-li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 13px;
-  margin: 10px 0;
-  background: #f0f2ff;
-  border-radius: 12px;
-  color: #20233a;
-}
-
-.dark li { background: #353951; color: white; }
-
-.task-text {
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-
-.done {
-  text-decoration: line-through;
-  opacity: .5;
-}
-
-.delete {
-  background: #e65d70;
-  padding: 8px 11px;
-}
-
-.add {
-  margin-top: 12px;
-}
-
-footer {
-  margin-top: 25px;
-  font-size: 13px;
-  opacity: .65;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial;background:#eef0ff;color:#222;transition:.3s}
+body.dark{background:#171827;color:white}
+.container{max-width:480px;margin:25px auto;background:white;padding:24px;border-radius:22px;box-shadow:0 8px 30px #0001}
+.dark .container{background:#25283c}
+h1{color:#6474ed}
+.top{display:flex;justify-content:space-between;align-items:center}
+button{border:0;border-radius:10px;padding:12px;background:#6474ed;color:white;cursor:pointer}
+input,select{padding:12px;border:1px solid #ccc;border-radius:10px;max-width:100%}
+#taskInput{width:65%}
+.clock{font-size:30px;font-weight:bold;color:#6474ed;margin:15px 0}
+.progress{height:12px;background:#ddd;border-radius:20px;overflow:hidden}
+#bar{height:100%;width:0;background:#6474ed;transition:.3s}
+ul{list-style:none;padding:0}
+li{display:flex;align-items:center;gap:8px;padding:12px;margin:9px 0;background:#f0f2ff;border-radius:10px;color:#222}
+.dark li{background:#353951;color:white}
+.task-text{flex:1;overflow-wrap:anywhere}
+.done{text-decoration:line-through;opacity:.5}
+.delete{background:#e65d70;padding:8px}
+.section{margin-top:24px}
 </style>
 </head>
 <body>
-
 <div class="container">
-  <div class="top">
-    <span>🌟 Daily Planner</span>
-    <button onclick="toggleTheme()">🌙</button>
-  </div>
+<div class="top">
+<span>🌟 Daily Planner</span>
+<div>
+<button onclick="toggleTheme()">🌙</button>
+<button onclick="toggleLanguage()">DE / EN</button>
+</div>
+</div>
 
-  <h1>My Daily Helper</h1>
-  <p>Your little assistant for every day!</p>
+<h1 id="title">My Daily Helper</h1>
+<p id="subtitle">Dein kleiner Helfer für jeden Tag!</p>
 
-  <h3 id="date"></h3>
+<div class="clock" id="clock">00:00:00</div>
+<p id="date"></p>
 
-  <h2>📝 My Tasks</h2>
+<div class="section">
+<h3 id="planTitle">📅 Tagesplanung</h3>
+<input type="date" id="day">
+</div>
 
-  <input id="taskInput" placeholder="Add a task...">
-  <button class="add" onclick="addTask()">Add +</button>
-
-  <p id="count">0 tasks</p>
-  <ul id="tasks"></ul>
-
-  <footer>
-    Made with ❤️ by My Daily Helper
-  </footer>
+<div class="section">
+<h3 id="taskTitle">📝 Meine Aufgaben</h3>
+<input id="taskInput" placeholder="Neue Aufgabe...">
+<button onclick="addTask()" id="addBtn">+</button>
+<p id="count">0 Aufgaben</p>
+<div class="progress"><div id="bar"></div></div>
+<p id="percent">0% erledigt</p>
+<ul id="tasks"></ul>
+</div>
 </div>
 
 <script>
-let tasks = JSON.parse(localStorage.getItem("myTasks") || "[]");
+let tasks=JSON.parse(localStorage.getItem("dailyTasks")||"[]");
+let english=localStorage.getItem("language")==="en";
 
-function saveTasks() {
-  localStorage.setItem("myTasks", JSON.stringify(tasks));
+function save(){
+localStorage.setItem("dailyTasks",JSON.stringify(tasks));
 }
 
-function renderTasks() {
-  const list = document.getElementById("tasks");
-  list.innerHTML = "";
-
-  tasks.forEach((task, index) => {
-    const li = document.createElement("li");
-
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    check.checked = task.done;
-    check.style.width = "20px";
-
-    check.onchange = () => {
-      tasks[index].done = check.checked;
-      saveTasks();
-      renderTasks();
-    };
-
-    const span = document.createElement("span");
-    span.className = "task-text" + (task.done ? " done" : "");
-    span.textContent = task.text;
-
-    const del = document.createElement("button");
-    del.className = "delete";
-    del.textContent = "✕";
-    del.setAttribute("aria-label", "Aufgabe löschen");
-
-    del.onclick = () => {
-      tasks.splice(index, 1);
-      saveTasks();
-      renderTasks();
-    };
-
-    li.append(check, span, del);
-    list.appendChild(li);
-  });
-
-  const open = tasks.filter(t => !t.done).length;
-  document.getElementById("count").textContent =
-    open + " offene Aufgaben · " + tasks.length + " insgesamt";
+function render(){
+let list=document.getElementById("tasks");
+list.innerHTML="";
+tasks.forEach((task,i)=>{
+let li=document.createElement("li");
+let check=document.createElement("input");
+check.type="checkbox";
+check.checked=task.done;
+check.onchange=()=>{
+tasks[i].done=check.checked;
+save();render();
+};
+let span=document.createElement("span");
+span.className="task-text"+(task.done?" done":"");
+span.textContent=task.text+" ("+task.day+")";
+let del=document.createElement("button");
+del.className="delete";
+del.textContent="✕";
+del.onclick=()=>{
+tasks.splice(i,1);save();render();
+};
+li.append(check,span,del);
+list.appendChild(li);
+});
+let completed=tasks.filter(t=>t.done).length;
+let percent=tasks.length?Math.round(completed/tasks.length*100):0;
+document.getElementById("bar").style.width=percent+"%";
+document.getElementById("percent").textContent=percent+"% "+(english?"completed":"erledigt");
+document.getElementById("count").textContent=completed+"/"+tasks.length+" "+(english?"completed":"erledigt");
 }
 
-function addTask() {
-  const input = document.getElementById("taskInput");
-  const text = input.value.trim();
-
-  if (!text) return;
-
-  tasks.push({text: text, done: false});
-  saveTasks();
-  renderTasks();
-  input.value = "";
-  input.focus();
+function addTask(){
+let input=document.getElementById("taskInput");
+let text=input.value.trim();
+if(!text)return;
+tasks.push({text,done:false,day:document.getElementById("day").value||new Date().toISOString().slice(0,10)});
+save();render();input.value="";
 }
 
-document.getElementById("taskInput")
-  .addEventListener("keydown", event => {
-    if (event.key === "Enter") addTask();
-  });
-
-function toggleTheme() {
-  document.body.classList.toggle("dark");
-  localStorage.setItem(
-    "myTheme",
-    document.body.classList.contains("dark") ? "dark" : "light"
-  );
+function clock(){
+document.getElementById("clock").textContent=new Date().toLocaleTimeString("de-DE");
+document.getElementById("date").textContent=new Date().toLocaleDateString(english?"en-US":"de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 }
+setInterval(clock,1000);
+clock();
 
-if (localStorage.getItem("myTheme") === "dark") {
-  document.body.classList.add("dark");
+function toggleTheme(){
+document.body.classList.toggle("dark");
+localStorage.setItem("theme",document.body.classList.contains("dark")?"dark":"light");
 }
+if(localStorage.getItem("theme")==="dark")document.body.classList.add("dark");
 
-document.getElementById("date").textContent =
-  new Date().toLocaleDateString("de-DE", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  });
-
-renderTasks();
+function toggleLanguage(){
+english=!english;
+localStorage.setItem("language",english?"en":"de");
+document.getElementById("subtitle").textContent=english?"Your little helper for every day!":"Dein kleiner Helfer für jeden Tag!";
+document.getElementById("planTitle").textContent=english?"📅 Daily planner":"📅 Tagesplanung";
+document.getElementById("taskTitle").textContent=english?"📝 My tasks":"📝 Meine Aufgaben";
+document.getElementById("taskInput").placeholder=english?"New task...":"Neue Aufgabe...";
+clock();render();
+}
+if(english)toggleLanguage();
+render();
 </script>
-
 </body>
 </html>
